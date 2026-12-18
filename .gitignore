@@ -8,3 +8,6 @@ tools/__pycache__/
 
 # 이미지 생성 원본 (웹용은 assets/deco/ 에 있음)
 tools/raw/
+
+# 인쇄용 QR (로컬 보관)
+/*.svg
