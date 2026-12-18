@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>오시는 길 지도</title>
+  <!-- 카카오맵 '약도 만들기' 소스 (map.kakao.com → 비렌티웨딩홀 → 약도 → 소스 생성하기)
+       로더가 document.write 를 쓰기 때문에 청첩장 본문과 분리해 iframe 으로 늦게 불러온다 → 첫 화면 속도 개선 -->
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #f6f5f2; }
+    .root_daum_roughmap { width: 100% !important; border: 0 !important; }
+    .root_daum_roughmap .wrap_map { height: 100vh !important; }
+    .root_daum_roughmap .cont, .root_daum_roughmap .wrap_controllers { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="daumRoughmapContainer1797609127386" class="root_daum_roughmap root_daum_roughmap_landing"></div>
+  <script charset="UTF-8" class="daum_roughmap_loader_script" src="https://t1.kakaocdn.net/kakaomapweb/roughmap/loader/prod/roughmapLoader.js"></script>
+  <script charset="UTF-8">
+    new daum.roughmap.Lander({ "timestamp": "1797609127386", "key": "6x9amiabd4y", "mapWidth": "360", "mapHeight": "260" }).render();
+  </script>
+</body>
+</html>

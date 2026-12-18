@@ -44,8 +44,8 @@ window.Ribbon = (() => {
   const lobe = (dir, a, b, tilt, wob, time) => {
     const pts = [];
     const ct = Math.cos(tilt), st = Math.sin(tilt);
-    for (let i = 0; i <= 48; i++) {
-      const th = (i / 48) * Math.PI * 2;
+    for (let i = 0; i <= 32; i++) {
+      const th = (i / 32) * Math.PI * 2;
       const u = (1 - Math.cos(th)) / 2;                 // 0=매듭, 1=끝
       const x = u * a;
       const y = (Math.sin(th) / 2) * b * (0.32 + 0.68 * Math.sin(Math.PI * Math.min(u * 0.92, 1) ** 0.8))
@@ -67,8 +67,8 @@ window.Ribbon = (() => {
   // 꼬리: 매듭에서 아래 바깥으로 흘러내리는 끈 (당길수록 길어지고 수평에 가까워짐)
   const tailPts = (dir, len, ang, wave, time) => {
     const pts = [];
-    for (let i = 0; i <= 24; i++) {
-      const s = i / 24;
+    for (let i = 0; i <= 16; i++) {
+      const s = i / 16;
       const bx = Math.cos(ang) * len * s, by = Math.sin(ang) * len * s;
       const off = Math.sin(Math.PI * s) * wave + Math.sin(time * 6 + s * 7) * 2.5 * s;
       pts.push([C[0] + dir * (bx - Math.sin(ang) * off) + dir * 4, C[1] + 6 + by + Math.cos(ang) * off]);
@@ -153,9 +153,11 @@ window.Ribbon = (() => {
     const e = ease(t);
     for (const [dir, P] of [[-1, parts.l], [1, parts.r]]) {
       // 봉투를 두른 띠 (매듭 쪽 끝은 매듭 아래로 숨김)
-      const x0 = dir < 0 ? -4 : C[0] + 2, x1 = dir < 0 ? C[0] - 2 : W + 4;
-      const band = []; for (let i = 0; i <= 12; i++) band.push([x0 + ((x1 - x0) * i) / 12, C[1] + Math.sin(i * 0.9 + time * 2) * 0.4 * t]);
-      set(P.band, strip(band, () => RW));
+      if (!P.bandDrawn) {
+        const x0 = dir < 0 ? -4 : C[0] + 2, x1 = dir < 0 ? C[0] - 2 : W + 4;
+        set(P.band, strip([[x0, C[1]], [x1, C[1]]], () => RW));
+        P.bandDrawn = true;
+      }
       // 고리: 당길수록 작아지며 매듭 속으로 빨려 들어감
       const k = Math.max(0, 1 - e * 1.08);
       const loopVisible = k > 0.03;
@@ -192,10 +194,12 @@ window.Ribbon = (() => {
   };
 
   const anim = (ms, fn) => new Promise((res) => {
-    const t0 = performance.now();
+    let u = 0, last = null, time = 0;
     const step = (now) => {
-      const u = Math.min(1, (now - t0) / ms);
-      fn(u, now / 1000);
+      const dt = last === null ? 16 : Math.min(now - last, 34); // 한 프레임 최대 34ms만큼만 진행
+      last = now; time += dt / 1000;
+      u = Math.min(1, u + dt / ms);
+      fn(u, time);
       u < 1 ? requestAnimationFrame(step) : res();
     };
     requestAnimationFrame(step);
@@ -203,9 +207,10 @@ window.Ribbon = (() => {
 
   // 1) 양쪽 끈을 당겨 매듭을 풂 → 2) 풀린 리본이 양옆으로 빠져나감
   const untie = async () => {
+    svg.classList.add("moving");
+    svg.querySelectorAll("[filter]").forEach((n) => n.removeAttribute("filter"));
     await anim(1300, (u, time) => draw(u, time));
-    await anim(700, (u, time) => {
-      draw(1, time);
+    await anim(650, (u) => {
       const x = ease(u) * 300;
       parts.l.g.setAttribute("transform", `translate(${-x} 0)`);
       parts.r.g.setAttribute("transform", `translate(${x} 0)`);

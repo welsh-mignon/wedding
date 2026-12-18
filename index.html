@@ -7,6 +7,8 @@
   <meta name="description" content="2027년 6월 5일 토요일 오후 2시 10분 · 비렌티웨딩홀">
   <!-- 개인정보가 담긴 페이지라 검색엔진 노출 차단 -->
   <meta name="robots" content="noindex, nofollow">
+  <!-- iOS·카카오톡 인앱에서 계좌번호 등 숫자가 전화번호 링크로 바뀌는 것 방지 -->
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
   <!-- 카카오톡·문자 링크 미리보기. 크롤러는 JS를 실행하지 않으므로 여기에 직접 적어야 합니다. (배포 주소 기준 절대경로) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="정상준 ♥ 김지은 결혼합니다">
@@ -17,12 +19,19 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <!-- 첫 화면(봉투)에 필요한 것만 먼저: 내 CSS + 종이·원단 질감 -->
   <link rel="preload" as="image" href="assets/deco/paper_white.jpg">
   <link rel="preload" as="image" href="assets/deco/organza.webp">
   <link rel="stylesheet" href="css/style.css">
+  <!-- 웹폰트·갤러리 CSS는 화면 표시를 막지 않도록 비동기 로드 (로드 전엔 시스템 글꼴) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300&text=%EC%B4%88%EB%8C%80%ED%95%A9%EB%8B%88%EB%8B%A4%E3%85%8A%E3%84%B7%E3%85%8E%E3%84%B4%ED%95%98%EB%8B%88&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
+  <script src="js/config.js" defer></script>
+  <script src="js/photos.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body class="locked">
   <!-- 첫 진입: 화면 전체를 채우는 세로형 여닫이 봉투 + 오간자 리본 -->
@@ -37,8 +46,10 @@
       <p class="env-hint">터치해서 초대장을 열어보세요</p>
     </div>
   </div>
+  <script src="js/ribbon.js"></script>
+  <script>Ribbon.mount(document.getElementById("ribbon"));</script>
 
-  <audio id="bgm" loop preload="auto"></audio>
+  <audio id="bgm" loop preload="none"></audio>
   <button id="soundBtn" class="sound-btn" type="button" aria-label="배경음악 켜기/끄기" aria-pressed="false">
     <svg viewBox="0 0 24 24" class="ico-on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
     <svg viewBox="0 0 24 24" class="ico-off"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
@@ -48,7 +59,7 @@
   <main id="book">
     <!-- 표지 -->
     <section class="cover">
-      <img class="cover-img" id="coverImg" alt="신랑 신부 웨딩 포스터">
+      <img class="cover-img" id="coverImg" src="assets/cover.jpg" width="960" height="1270" decoding="async" alt="신랑 신부 웨딩 포스터">
       <div class="cover-text">
         <p class="cover-label">WEDDING INVITATION</p>
         <h1 class="cover-names"><span data-f="groomFull"></span><span class="amp">&amp;</span><span data-f="brideFull"></span></h1>
@@ -103,14 +114,8 @@
         <p class="venue-hall" data-f="venueHall"></p>
         <p class="venue-addr"><span data-f="venueAddr"></span> <button class="copy-mini" type="button" id="copyAddr">복사</button></p>
       </div>
-      <!-- 카카오맵 '약도 만들기'로 생성 (map.kakao.com → 비렌티웨딩홀 → 약도 → 소스 생성하기) -->
-      <div class="map-box">
-        <div id="daumRoughmapContainer1797609127386" class="root_daum_roughmap root_daum_roughmap_landing"></div>
-        <script charset="UTF-8" class="daum_roughmap_loader_script" src="https://t1.kakaocdn.net/kakaomapweb/roughmap/loader/prod/roughmapLoader.js"></script>
-        <script charset="UTF-8">
-          new daum.roughmap.Lander({ "timestamp": "1797609127386", "key": "6x9amiabd4y", "mapWidth": "360", "mapHeight": "260" }).render();
-        </script>
-      </div>
+      <!-- 카카오맵 약도: 첫 화면 속도를 위해 별도 페이지(map.html)를 늦게 불러옴 -->
+      <div class="map-box"><iframe data-src="map.html" title="비렌티웨딩홀 지도" scrolling="no"></iframe></div>
       <div class="nav-btns">
         <a id="navNaver" target="_blank" rel="noopener"><i class="dot naver"></i>네이버지도</a>
         <a id="navKakao" target="_blank" rel="noopener"><i class="dot kakao"></i>카카오맵</a>
@@ -198,10 +203,5 @@
 
   <div id="toast" class="toast" role="status"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/photos.js"></script>
-  <script src="js/ribbon.js"></script>
-  <script src="js/main.js"></script>
 </body>
 </html>

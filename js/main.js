@@ -16,6 +16,10 @@
     return el;
   };
   const pad2 = (n) => String(n).padStart(2, "0");
+  const afterLoad = (fn) => {
+    const run = () => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+    document.readyState === "complete" ? run() : addEventListener("load", run, { once: true });
+  };
 
   // 항상 맨 위(표지)에서 시작 — 새로고침 시 브라우저의 스크롤 위치 복원 방지
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -101,8 +105,9 @@
     unlockEvents.forEach((ev) => document.addEventListener(ev, unlock, true));
   };
 
-  // 진입 즉시 자동재생 시도 (허용되는 브라우저에서는 봉투 화면부터 음악이 흐름)
-  playMusic();
+  // 자동재생 시도 — 허용되는 브라우저(주로 PC)에서는 봉투 화면부터 음악이 흐름.
+  // 모바일·인앱 브라우저는 정책상 막히므로 봉투를 터치하는 순간 재생된다.
+  afterLoad(() => { if (!document.body.classList.contains("opened")) playMusic(); });
 
   soundBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -123,7 +128,6 @@
     const screen = $("#envScreen");
     const env = $("#env");
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    window.Ribbon.mount($("#ribbon"));
 
     // 한글을 자모 입력 순서로 쪼갬: 초 → [ㅊ, 초], 합 → [ㅎ, 하, 합]
     const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -164,7 +168,10 @@
       document.body.classList.remove("locked");
       await wait(1000);
       screen.remove();
+      document.body.classList.add("opened");
       window.scrollTo(0, 0);
+      initGallery();
+      lazyMap();
       if (audio.paused) armUnlock();
     };
     screen.addEventListener("click", open);
@@ -178,7 +185,6 @@
   $$("[data-reveal]").forEach((el) => io.observe(el));
 
   // ── 표지 ──────────────────────────────────────────────────
-  $("#coverImg").src = W.coverImage;
 
   // ── 인사말 · 가족 ─────────────────────────────────────────
   $("#greeting").append(...W.greeting.flatMap((line, i) => (i ? [h("br"), line] : [line])));
@@ -228,13 +234,22 @@
   })();
 
   // ── 갤러리 (가로 슬라이드 · 확대 없음) ────────────────────
-  (() => {
+  // 31장 사진과 Swiper 라이브러리는 봉투 연출이 끝난 뒤에 불러온다 (첫 화면·애니메이션 가볍게)
+  let swiperLib;
+  const loadSwiper = () => swiperLib || (swiperLib = new Promise((res, rej) => {
+    const sc = h("script", { src: "https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" });
+    sc.onload = res; sc.onerror = rej;
+    document.head.append(sc);
+  }));
+  afterLoad(loadSwiper); // 미리 내려받기만
+  const initGallery = async () => {
     const wrap = $("#galleryWrap");
     PHOTOS.forEach((p, i) => wrap.append(
       h("div", { class: `swiper-slide${p.landscape ? " land" : ""}` },
-        h("img", { src: p.src, alt: `사진 ${i + 1}`, loading: i < 2 ? "eager" : "lazy", draggable: "false", width: p.w, height: p.h }))));
+        h("img", { src: p.src, alt: `사진 ${i + 1}`, loading: i < 2 ? "eager" : "lazy", decoding: "async", draggable: "false", width: p.w, height: p.h }))));
     const count = $("#galleryCount");
     const update = (sw) => (count.textContent = `${sw.realIndex + 1} / ${PHOTOS.length}`);
+    await loadSwiper();
     // eslint-disable-next-line no-undef
     new Swiper("#gallery", {
       loop: true,
@@ -245,7 +260,16 @@
       pagination: { el: "#galleryBar", type: "progressbar" },
       on: { init: update, slideChange: update },
     });
-  })();
+  };
+
+  // 지도(카카오 약도 iframe)는 스크롤이 가까워졌을 때 불러옴
+  const lazyMap = () => {
+    const f = $(".map-box iframe");
+    const mio = new IntersectionObserver((ents) => {
+      if (ents.some((e) => e.isIntersecting)) { f.src = f.dataset.src; mio.disconnect(); }
+    }, { rootMargin: "800px 0px" });
+    mio.observe(f);
+  };
 
   // ── 오시는 길 ─────────────────────────────────────────────
   (() => {
@@ -413,7 +437,7 @@
       } catch (e) { toast(e.message || "잠시 후 다시 시도해 주세요"); }
     });
 
-    load();
+    afterLoad(load);
   })();
 
   // ── 참석 여부 (방명록과 같은 구글 시트의 '참석여부' 탭에 기록) ──
