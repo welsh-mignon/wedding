@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>정상준 ♥ 김지은 결혼합니다</title>
+  <meta name="description" content="2027년 6월 5일 토요일 오후 2시 10분 · 비렌티웨딩홀">
+  <!-- 개인정보가 담긴 페이지라 검색엔진 노출 차단 -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- 카카오톡·문자 링크 미리보기. 크롤러는 JS를 실행하지 않으므로 여기에 직접 적어야 합니다. (배포 주소 기준 절대경로) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="정상준 ♥ 김지은 결혼합니다">
+  <meta property="og:description" content="2027년 6월 5일 토요일 오후 2시 10분 · 비렌티웨딩홀">
+  <meta property="og:image" content="https://welsh-mignon.github.io/wedding/assets/cover.jpg">
+  <meta property="og:url" content="https://welsh-mignon.github.io/wedding/">
+  <meta name="theme-color" content="#ffffff">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="preload" as="image" href="assets/deco/paper_white.jpg">
+  <link rel="preload" as="image" href="assets/deco/organza.webp">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="locked">
+  <!-- 첫 진입: 화면 전체를 채우는 세로형 여닫이 봉투 + 오간자 리본 -->
+  <div id="envScreen" class="env-screen" role="button" tabindex="0" aria-label="초대장 열어보기">
+    <div class="env" id="env">
+      <div class="env-inside">
+        <p class="typing" id="typing" aria-label="초대합니다"></p>
+      </div>
+      <div class="door l"><div class="face front"></div><div class="face back"></div></div>
+      <div class="door r"><div class="face front"></div><div class="face back"></div></div>
+      <div class="ribbon" id="ribbon"></div>
+      <p class="env-hint">터치해서 초대장을 열어보세요</p>
+    </div>
+  </div>
+
+  <audio id="bgm" loop preload="auto"></audio>
+  <button id="soundBtn" class="sound-btn" type="button" aria-label="배경음악 켜기/끄기" aria-pressed="false">
+    <svg viewBox="0 0 24 24" class="ico-on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <svg viewBox="0 0 24 24" class="ico-off"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+  </button>
+  <div id="musicToast" class="music-toast" role="status">화면을 터치하면 음악이 재생돼요</div>
+
+  <main id="book">
+    <!-- 표지 -->
+    <section class="cover">
+      <img class="cover-img" id="coverImg" alt="신랑 신부 웨딩 포스터">
+      <div class="cover-text">
+        <p class="cover-label">WEDDING INVITATION</p>
+        <h1 class="cover-names"><span data-f="groomFull"></span><span class="amp">&amp;</span><span data-f="brideFull"></span></h1>
+        <p class="cover-date" data-f="dateLong"></p>
+        <p class="cover-venue" data-f="venueLine"></p>
+      </div>
+    </section>
+
+    <!-- 초대 -->
+    <section class="page" data-reveal>
+      <header class="sec-head"><small>Invitation</small><h2>소중한 분들을 초대합니다</h2></header>
+      <p class="greeting" id="greeting"></p>
+      <div class="family" id="family"></div>
+    </section>
+
+    <!-- 예식 일시 -->
+    <section class="page" data-reveal>
+      <header class="sec-head"><small>Wedding Day</small><h2>예식 일시</h2></header>
+      <p class="when" data-f="dateLong"></p>
+      <p class="when-sub" data-f="venueLine"></p>
+      <div class="calendar" id="calendar"></div>
+      <div class="dday">
+        <p class="dday-title"><span data-f="groomFirst"></span> · <span data-f="brideFirst"></span>의 결혼식까지</p>
+        <div class="countdown">
+          <div><b id="cdD">0</b><small>DAYS</small></div>
+          <div><b id="cdH">00</b><small>HOURS</small></div>
+          <div><b id="cdM">00</b><small>MIN</small></div>
+          <div><b id="cdS">00</b><small>SEC</small></div>
+        </div>
+        <p class="dday-badge" id="ddayBadge"></p>
+      </div>
+    </section>
+
+    <!-- 갤러리 -->
+    <section class="page" data-reveal>
+      <header class="sec-head"><small>Gallery</small><h2>우리의 순간들</h2></header>
+      <div class="gallery">
+        <div class="swiper" id="gallery">
+          <div class="swiper-wrapper" id="galleryWrap"></div>
+          <button class="g-nav g-prev" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="g-nav g-next" type="button" aria-label="다음 사진"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="g-bar"><div class="swiper-pagination" id="galleryBar"></div><span class="g-count" id="galleryCount"></span></div>
+      </div>
+    </section>
+
+    <!-- 오시는 길 -->
+    <section class="page" data-reveal>
+      <header class="sec-head"><small>Location</small><h2>오시는 길</h2></header>
+      <div class="venue">
+        <p class="venue-name"><span data-f="venueName"></span> <a id="venueTel" class="tel-mini" aria-label="예식장 전화">☎</a></p>
+        <p class="venue-hall" data-f="venueHall"></p>
+        <p class="venue-addr"><span data-f="venueAddr"></span> <button class="copy-mini" type="button" id="copyAddr">복사</button></p>
+      </div>
+      <!-- 카카오맵 '약도 만들기'로 생성 (map.kakao.com → 비렌티웨딩홀 → 약도 → 소스 생성하기) -->
+      <div class="map-box">
+        <div id="daumRoughmapContainer1797609127386" class="root_daum_roughmap root_daum_roughmap_landing"></div>
+        <script charset="UTF-8" class="daum_roughmap_loader_script" src="https://t1.kakaocdn.net/kakaomapweb/roughmap/loader/prod/roughmapLoader.js"></script>
+        <script charset="UTF-8">
+          new daum.roughmap.Lander({ "timestamp": "1797609127386", "key": "6x9amiabd4y", "mapWidth": "360", "mapHeight": "260" }).render();
+        </script>
+      </div>
+      <div class="nav-btns">
+        <a id="navNaver" target="_blank" rel="noopener"><i class="dot naver"></i>네이버지도</a>
+        <a id="navKakao" target="_blank" rel="noopener"><i class="dot kakao"></i>카카오맵</a>
+        <a id="navTmap"><i class="dot tmap"></i>티맵</a>
+      </div>
+      <ul class="guide" id="guide"></ul>
+    </section>
+
+    <!-- 마음 전하실 곳 -->
+    <section class="page" data-reveal>
+      <header class="sec-head"><small>With Love</small><h2>마음 전하실 곳</h2></header>
+      <p class="desc">참석이 어려우신 분들을 위해<br>계좌번호를 안내드립니다.<br>전해주시는 따뜻한 마음에 감사드립니다.</p>
+      <div class="accounts" id="accounts"></div>
+    </section>
+
+    <!-- 방명록 -->
+    <section class="page" data-reveal>
+      <header class="sec-head"><small>Guestbook</small><h2>방명록</h2></header>
+      <p class="desc">두 사람에게 따뜻한 축하의 한 마디를 남겨주세요.</p>
+      <ul class="gb-list" id="gbList"></ul>
+      <div class="gb-actions">
+        <button class="btn-fill" type="button" data-open="gbWriteModal">방명록 쓰기</button>
+      </div>
+    </section>
+
+    <!-- 참석 여부 -->
+    <section class="page" data-reveal>
+      <header class="sec-head"><h2>참석 여부를 알려주세요</h2></header>
+      <p class="desc">귀한 걸음 해주시는 분들을 정성껏 모실 수 있도록<br>참석 여부를 미리 알려주시면 감사하겠습니다.</p>
+      <form class="rsvp" id="rsvpForm" novalidate>
+        <fieldset>
+          <legend>하객 구분 <i>*</i></legend>
+          <div class="seg">
+            <label><input type="radio" name="side" value="신랑측"><span>신랑측</span></label>
+            <label><input type="radio" name="side" value="신부측"><span>신부측</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>참석 여부 <i>*</i></legend>
+          <div class="seg">
+            <label><input type="radio" name="attend" value="참석"><span>참석</span></label>
+            <label><input type="radio" name="attend" value="미참석"><span>미참석</span></label>
+          </div>
+        </fieldset>
+        <label class="field"><span>성함 <i>*</i></span><input name="name" maxlength="20" autocomplete="name" placeholder="성함을 입력해 주세요"></label>
+        <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn-fill wide" type="submit">전달하기</button>
+        <p class="rsvp-done" id="rsvpDone" hidden>참석 여부가 전달되었습니다. 감사합니다.</p>
+      </form>
+    </section>
+
+    <!-- 마무리 -->
+    <section class="ending" data-reveal>
+      <p class="ending-text">오래도록 함께해 온 것처럼<br>앞으로도 서로를 아끼며<br>행복하게 살겠습니다.</p>
+      <p class="ending-sign"><span data-f="groomFirst"></span> · <span data-f="brideFirst"></span> 드림</p>
+      <div class="share">
+        <button class="btn-line" type="button" id="shareLink">링크 복사</button>
+        <button class="btn-line kakao" type="button" id="shareKakao" hidden>카카오톡 공유</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 방명록 쓰기 -->
+  <div class="modal" id="gbWriteModal" role="dialog" aria-modal="true" aria-labelledby="gbWriteTitle" hidden>
+    <form class="modal-card gb-form" id="gbForm">
+      <button class="modal-x" type="button" data-close aria-label="닫기">×</button>
+      <h3 id="gbWriteTitle">방명록 쓰기</h3>
+      <label>이름<input name="name" maxlength="12" required autocomplete="name"></label>
+      <label>비밀번호 <small>(삭제할 때 필요해요)</small><input name="password" type="password" minlength="4" maxlength="20" required autocomplete="new-password"></label>
+      <label>내용<textarea name="message" maxlength="200" rows="4" required placeholder="축하의 마음을 남겨주세요 (200자)"></textarea></label>
+      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn-fill wide" type="submit">남기기</button>
+    </form>
+  </div>
+
+  <!-- 방명록 삭제 -->
+  <div class="modal" id="gbDeleteModal" role="dialog" aria-modal="true" aria-labelledby="gbDelTitle" hidden>
+    <form class="modal-card gb-form" id="gbDelForm">
+      <button class="modal-x" type="button" data-close aria-label="닫기">×</button>
+      <h3 id="gbDelTitle">글 삭제</h3>
+      <label>작성 시 입력한 비밀번호<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn-fill wide" type="submit">삭제하기</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/ribbon.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

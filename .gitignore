@@ -1,0 +1,10 @@
+# 원본 사진 · 참고 시안 · 원본 음원은 올리지 않음 (웹용 압축본은 assets/ 에 있음)
+/*.jpg
+/*.JPG
+/*.jpeg
+/*.png
+/*.mp3
+tools/__pycache__/
+
+# 이미지 생성 원본 (웹용은 assets/deco/ 에 있음)
+tools/raw/
